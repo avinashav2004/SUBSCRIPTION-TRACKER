@@ -1,0 +1,193 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Subscriptions - Subscription Tracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="mb-0">
+                        <i class="fas fa-list text-primary"></i> My Subscriptions
+                    </h1>
+                    <p class="text-muted">Manage all your subscriptions in one place</p>
+                </div>
+                <a href="{% url 'add_subscription' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus-circle"></i> Add New
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" name="search" placeholder="Search by name..." value="{{ search_query }}">
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" name="category">
+                                <option value="">All Categories</option>
+                                {% for value, label in categories %}
+                                    <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-select" name="status">
+                                <option value="">All Statuses</option>
+                                {% for value, label in statuses %}
+                                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-select" name="sort">
+                                <option value="-created_at" {% if selected_sort == "-created_at" %}selected{% endif %}>Newest</option>
+                                <option value="created_at" {% if selected_sort == "created_at" %}selected{% endif %}>Oldest</option>
+                                <option value="-cost" {% if selected_sort == "-cost" %}selected{% endif %}>Highest Cost</option>
+                                <option value="cost" {% if selected_sort == "cost" %}selected{% endif %}>Lowest Cost</option>
+                                <option value="renewal_date" {% if selected_sort == "renewal_date" %}selected{% endif %}>Renewal Soon</option>
+                                <option value="name" {% if selected_sort == "name" %}selected{% endif %}>Name (A-Z)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscriptions Table -->
+    <div class="row">
+        <div class="col-12">
+            {% if subscriptions %}
+                <div class="card shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>
+                                        <i class="fas fa-tag"></i> Name
+                                    </th>
+                                    <th>
+                                        <i class="fas fa-building"></i> Provider
+                                    </th>
+                                    <th>
+                                        <i class="fas fa-tag"></i> Category
+                                    </th>
+                                    <th class="text-end">
+                                        <i class="fas fa-indian-rupee-sign"></i> Cost
+                                    </th>
+                                    <th>Billing</th>
+                                    <th>
+                                        <i class="fas fa-calendar"></i> Renewal
+                                    </th>
+                                    <th>Status</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sub in subscriptions %}
+                                    <tr>
+                                        <td>
+                                            <div class="subscription-title">
+                                                <img src="{{ sub.logo_url }}" alt="{{ sub.name }} logo" class="subscription-logo">
+                                                <strong>{{ sub.name }}</strong>
+                                            </div>
+                                        </td>
+                                        <td>{{ sub.provider }}</td>
+                                        <td>
+                                            <span class="badge bg-info">{{ sub.get_category_display }}</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <strong>&#8377;{{ sub.cost|floatformat:2 }}</strong>
+                                        </td>
+                                        <td>{{ sub.get_billing_cycle_display }}</td>
+                                        <td>
+                                            {% if sub.is_renewing_today %}
+                                                <span class="badge bg-danger">Today</span>
+                                            {% elif sub.is_renewing_soon %}
+                                                <span class="badge bg-warning">{{ sub.renewal_date|date:"M d" }}</span>
+                                            {% else %}
+                                                {{ sub.renewal_date|date:"M d, Y" }}
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if sub.status == 'active' %}
+                                                <span class="badge bg-success">Active</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Cancelled</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                            <a href="{% url 'subscription_detail' sub.pk %}" class="btn btn-sm btn-info" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{% url 'edit_subscription' sub.pk %}" class="btn btn-sm btn-warning" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'delete_subscription' sub.pk %}" class="btn btn-sm btn-danger" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1">First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                </li>
+                            {% endif %}
+
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                                </span>
+                            </li>
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle"></i> No subscriptions found.
+                    <a href="{% url 'add_subscription' %}" class="alert-link">Add your first subscription</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

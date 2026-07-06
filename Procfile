@@ -1,0 +1,1 @@
+web: gunicorn subscription_tracker.wsgi --log-file -

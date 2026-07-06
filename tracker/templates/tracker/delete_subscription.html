@@ -1,0 +1,52 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Delete Subscription - Subscription Tracker{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <!-- Confirmation Card -->
+            <div class="card shadow-sm border-danger mt-5">
+                <div class="card-header bg-danger text-white text-center">
+                    <h2 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Delete Subscription
+                    </h2>
+                </div>
+                <div class="card-body text-center p-4">
+                    <div class="mb-4">
+                        <i class="fas fa-trash-alt" style="font-size: 4rem; color: #dc3545;"></i>
+                    </div>
+
+                    <h4 class="mb-3">Are you sure?</h4>
+                    <p class="text-muted">
+                        You are about to permanently delete the subscription:
+                    </p>
+
+                    <div class="alert alert-light border" role="alert">
+                        <h5 class="mb-0">{{ subscription.name }}</h5>
+                        <p class="mb-0 text-muted">{{ subscription.provider }}</p>
+                    </div>
+
+                    <p class="text-warning mb-4">
+                        <i class="fas fa-info-circle"></i> 
+                        <strong>This action cannot be undone!</strong>
+                    </p>
+
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-center">
+                            <a href="{% url 'subscription_detail' subscription.pk %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-trash-alt"></i> Delete Permanently
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

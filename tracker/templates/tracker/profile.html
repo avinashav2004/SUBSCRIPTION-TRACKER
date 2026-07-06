@@ -1,0 +1,142 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Profile - Subscription Tracker{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Page Header -->
+            <div class="mb-4">
+                <h1 class="mb-0">
+                    <i class="fas fa-user-circle text-primary"></i> My Profile
+                </h1>
+                <p class="text-muted">View your profile information</p>
+            </div>
+
+            <!-- Profile Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-id-card"></i> Personal Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Username</h6>
+                            <p class="mb-0"><strong>{{ user.username }}</strong></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Email</h6>
+                            <p class="mb-0"><strong>{{ user.email }}</strong></p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">First Name</h6>
+                            <p class="mb-0">{{ user.first_name|default:"Not set" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Last Name</h6>
+                            <p class="mb-0">{{ user.last_name|default:"Not set" }}</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Account Created</h6>
+                            <p class="mb-0">{{ user.date_joined|date:"M d, Y" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Last Login</h6>
+                            <p class="mb-0">{{ user.last_login|date:"M d, Y H:i"|default:"Never" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Settings -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cog"></i> Settings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Dark Mode</h6>
+                            <p class="mb-0">
+                                {% if profile.dark_mode %}
+                                    <span class="badge bg-success">Enabled</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Disabled</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Email Reminders</h6>
+                            <p class="mb-0">
+                                {% if profile.email_reminders %}
+                                    <span class="badge bg-success">Enabled</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Disabled</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Reminder Days</h6>
+                            <p class="mb-0">{{ profile.reminder_days }} days before renewal</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscription Summary -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line"></i> Subscription Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Active Subscriptions</h6>
+                            <p class="h4 mb-0">{{ active_subscription_count }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Total Subscriptions</h6>
+                            <p class="h4 mb-0">{{ total_subscription_count }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-4">
+                <a href="{% url 'update_profile' %}" class="btn btn-warning btn-lg">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </a>
+                <a href="{% url 'profile_settings' %}" class="btn btn-info btn-lg">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+                <a href="{% url 'change_password' %}" class="btn btn-danger btn-lg">
+                    <i class="fas fa-key"></i> Change Password
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

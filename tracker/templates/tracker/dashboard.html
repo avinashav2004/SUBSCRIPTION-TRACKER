@@ -1,0 +1,193 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Dashboard - Subscription Tracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-0">
+                <i class="fas fa-chart-line text-primary"></i> Dashboard
+            </h1>
+            <p class="text-muted">Welcome back! Here's your subscription overview.</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-left-primary shadow-sm">
+                <div class="card-body">
+                    <div class="text-primary font-weight-bold text-uppercase mb-1">
+                        <i class="fas fa-list"></i> Active Subscriptions
+                    </div>
+                    <div class="h3 mb-0">{{ total_active }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-left-success shadow-sm">
+                <div class="card-body">
+                    <div class="text-success font-weight-bold text-uppercase mb-1">
+                        <i class="fas fa-calendar"></i> Monthly Cost
+                    </div>
+                    <div class="h3 mb-0">&#8377;{{ total_monthly_cost|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-left-warning shadow-sm">
+                <div class="card-body">
+                    <div class="text-warning font-weight-bold text-uppercase mb-1">
+                        <i class="fas fa-chart-bar"></i> Yearly Cost
+                    </div>
+                    <div class="h3 mb-0">&#8377;{{ total_yearly_cost|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-left-info shadow-sm">
+                <div class="card-body">
+                    <div class="text-info font-weight-bold text-uppercase mb-1">
+                        <i class="fas fa-bell"></i> Total Subscriptions
+                    </div>
+                    <div class="h3 mb-0">{{ total_subscriptions }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="row mb-4">
+        {% if renewal_today %}
+            <div class="col-md-12 mb-3">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle"></i> <strong>Renewal Today!</strong>
+                    {% for sub in renewal_today %}
+                        <div>- {{ sub.name }} ({{ sub.provider }})</div>
+                    {% endfor %}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if renewal_3_days %}
+            <div class="col-md-12 mb-3">
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="fas fa-clock"></i> <strong>Renewing within 3 days!</strong>
+                    {% for sub in renewal_3_days %}
+                        <div>- {{ sub.name }} on {{ sub.renewal_date|date:"M d, Y" }}</div>
+                    {% endfor %}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if renewal_7_days %}
+            <div class="col-md-12 mb-3">
+                <div class="alert alert-info alert-dismissible fade show" role="alert">
+                    <i class="fas fa-info-circle"></i> <strong>Renewing within 7 days!</strong>
+                    {% for sub in renewal_7_days %}
+                        <div>- {{ sub.name }} on {{ sub.renewal_date|date:"M d, Y" }}</div>
+                    {% endfor %}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Recent Subscriptions -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history text-primary"></i> Recent Subscriptions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_subscriptions %}
+                        <div class="list-group list-group-flush">
+                            {% for sub in recent_subscriptions %}
+                                <a href="{% url 'subscription_detail' sub.pk %}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between align-items-start gap-3">
+                                        <div class="subscription-title">
+                                            <img src="{{ sub.logo_url }}" alt="{{ sub.name }} logo" class="subscription-logo">
+                                            <h6 class="mb-1">{{ sub.name }}</h6>
+                                        </div>
+                                        <small class="text-success fw-bold">&#8377;{{ sub.cost }}</small>
+                                    </div>
+                                    <p class="mb-1 text-muted">{{ sub.provider }}</p>
+                                    <small>Added on {{ sub.created_at|date:"M d, Y" }}</small>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">No subscriptions yet. <a href="{% url 'add_subscription' %}">Add one now!</a></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Most Expensive Subscriptions -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-crown text-warning"></i> Most Expensive
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if expensive_subscriptions %}
+                        <div class="list-group list-group-flush">
+                            {% for sub in expensive_subscriptions %}
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between align-items-start gap-3">
+                                        <div class="subscription-title">
+                                            <img src="{{ sub.logo_url }}" alt="{{ sub.name }} logo" class="subscription-logo">
+                                            <h6 class="mb-1">{{ sub.name }}</h6>
+                                        </div>
+                                        <small class="text-danger fw-bold">&#8377;{{ sub.cost }}/{{ sub.billing_cycle }}</small>
+                                    </div>
+                                    <p class="mb-1 text-muted">{{ sub.provider }}</p>
+                                    <small>Monthly equivalent: <strong>&#8377;{{ sub.get_monthly_cost|floatformat:2 }}</strong></small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">No subscriptions to display.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm bg-light">
+                <div class="card-body text-center">
+                    <h5 class="card-title mb-3">Quick Actions</h5>
+                    <a href="{% url 'add_subscription' %}" class="btn btn-primary me-2">
+                        <i class="fas fa-plus-circle"></i> Add Subscription
+                    </a>
+                    <a href="{% url 'subscription_list' %}" class="btn btn-info me-2">
+                        <i class="fas fa-list"></i> View All
+                    </a>
+                    <a href="{% url 'reports' %}" class="btn btn-success me-2">
+                        <i class="fas fa-chart-pie"></i> View Reports
+                    </a>
+                    <a href="{% url 'export_subscriptions' %}" class="btn btn-warning">
+                        <i class="fas fa-download"></i> Export CSV
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

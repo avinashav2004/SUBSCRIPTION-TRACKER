@@ -1,0 +1,212 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Reports - Subscription Tracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-0">
+                <i class="fas fa-chart-pie text-primary"></i> Reports & Analytics
+            </h1>
+            <p class="text-muted">Comprehensive overview of your subscriptions and spending</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card border-left-primary shadow-sm">
+                <div class="card-body">
+                    <div class="text-primary font-weight-bold text-uppercase mb-1">
+                        <i class="fas fa-indian-rupee-sign"></i> Monthly Spending
+                    </div>
+                    <div class="h3 mb-0">&#8377;{{ total_monthly_cost|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-left-success shadow-sm">
+                <div class="card-body">
+                    <div class="text-success font-weight-bold text-uppercase mb-1">
+                        <i class="fas fa-calendar-year"></i> Yearly Spending
+                    </div>
+                    <div class="h3 mb-0">&#8377;{{ total_yearly_cost|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-left-warning shadow-sm">
+                <div class="card-body">
+                    <div class="text-warning font-weight-bold text-uppercase mb-1">
+                        <i class="fas fa-list"></i> Total Subscriptions
+                    </div>
+                    <div class="h3 mb-0">{{ total_subscriptions }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row mb-4">
+        <!-- Spending by Category Chart -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie text-success"></i> Spending by Category
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subscriptions by Category Chart -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar text-info"></i> Subscriptions by Category
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="countChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Most Expensive Subscriptions Table -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-crown text-warning"></i> Most Expensive Subscriptions
+                    </h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Provider</th>
+                                <th>Category</th>
+                                <th class="text-end">Cost</th>
+                                <th class="text-end">Monthly Equivalent</th>
+                                <th class="text-end">Yearly Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sub in expensive_subs %}
+                                <tr>
+                                    <td><strong>{{ sub.name }}</strong></td>
+                                    <td>{{ sub.provider }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ sub.category }}</span>
+                                    </td>
+                                    <td class="text-end">&#8377;{{ sub.cost|floatformat:2 }}/{{ sub.billing_cycle|lower }}</td>
+                                    <td class="text-end">&#8377;{{ sub.monthly_equivalent|floatformat:2 }}</td>
+                                    <td class="text-end"><strong>&#8377;{{ sub.yearly_cost|floatformat:2 }}</strong></td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">No subscriptions to display</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Options -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm bg-light">
+                <div class="card-body text-center">
+                    <h5 class="card-title mb-3">Export Reports</h5>
+                    <a href="{% url 'export_report' %}" class="btn btn-primary">
+                        <i class="fas fa-file-csv"></i> Download CSV Report
+                    </a>
+                    <a href="{% url 'export_subscriptions' %}" class="btn btn-success">
+                        <i class="fas fa-download"></i> Export Subscriptions
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Scripts -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Spending by Category Chart
+    const categoryData = JSON.parse('{{ category_spending_json|escapejs }}');
+    const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(categoryCtx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(categoryData),
+            datasets: [{
+                data: Object.values(categoryData),
+                backgroundColor: [
+                    '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
+                    '#FF9F40', '#FF6384', '#C9CBCF', '#4BC0C0'
+                ],
+                borderColor: 'rgba(0, 0, 0, 0.1)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Subscriptions by Category Chart
+    const countData = JSON.parse('{{ category_count_json|escapejs }}');
+    const countCtx = document.getElementById('countChart').getContext('2d');
+    new Chart(countCtx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(countData),
+            datasets: [{
+                label: 'Number of Subscriptions',
+                data: Object.values(countData),
+                backgroundColor: '#36A2EB',
+                borderColor: 'rgba(0, 0, 0, 0.1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
